@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+ffmpeg.exe
+ffprobe.exe
+ff/
+ff.zip
+projects/*
+!projects/.keep

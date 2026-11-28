@@ -1,0 +1,15 @@
+REELKIT - website showcase reels
+================================
+1. Unzip this folder anywhere (Desktop is fine).
+2. Double-click  ReelKit.exe  - a black window opens and your browser shows the app.
+   (Keep the black window open while you work. Close it to quit.)
+3. In the app: type project name, site name, website URL and your hook lines.
+   Upload your hook clip (vertical desk/PC video) and transition clip.
+4. Click  1 Capture site  ->  2 Preview sheet  ->  Draft video  ->  Export.
+5. Your video: projects\<name>\reel.mp4  (1080x1920, ready for Reels/TikTok/Shorts)
+
+If Windows SmartScreen warns "unknown publisher": click "More info" -> "Run anyway"
+(the app is not code-signed; this is normal for free tools).
+
+Auto-capture uses the Microsoft Edge / Chrome already on your PC.
+If a site blocks it, upload your own homepage + content screenshots in the app instead.

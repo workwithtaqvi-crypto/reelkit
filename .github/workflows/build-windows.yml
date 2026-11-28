@@ -1,0 +1,65 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: pip install pillow pyinstaller
+
+      - name: Download ffmpeg (bundled into the app)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ff.zip
+          Expand-Archive ff.zip -DestinationPath ff
+          $bin = (Get-ChildItem ff -Recurse -Filter ffmpeg.exe | Select-Object -First 1).DirectoryName
+          Copy-Item "$bin\ffmpeg.exe", "$bin\ffprobe.exe" .
+
+      - name: Build ReelKit.exe
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --onedir --name ReelKit --hidden-import serve_ui --exclude-module tkinter `
+            --add-data "ui.html;." --add-data "fonts;fonts" `
+            --add-binary "ffmpeg.exe;." --add-binary "ffprobe.exe;." reel.py
+
+      - name: Smoke test (renders a real video with the built exe)
+        shell: pwsh
+        run: |
+          dist\ReelKit\ReelKit.exe doctor
+          python ci_smoke.py dist\ReelKit\ReelKit.exe
+          Remove-Item -Recurse -Force dist\ReelKit\projects\ci
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Copy-Item "HOW_TO_USE.txt" "dist\ReelKit\HOW_TO_USE.txt"
+          New-Item -ItemType Directory -Force dist\ReelKit\projects | Out-Null
+          Compress-Archive -Path dist\ReelKit -DestinationPath ReelKit-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReelKit-Windows
+          path: ReelKit-Windows.zip
+
+      - name: Publish download (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ReelKit for Windows (latest)
+          body: "Download **ReelKit-Windows.zip**, unzip it, double-click **ReelKit.exe**. Nothing else to install."
+          files: ReelKit-Windows.zip
+          make_latest: true
